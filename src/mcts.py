@@ -42,16 +42,24 @@ class Node:
     def is_fully_expanded(self):
         return len(self.untried_actions) == 0
 
-    def uct_value(self, const):
+    def uct_value(self, const,variant= "standard"):
         if self.N == 0:
             return float("inf")
         exploit = self.W / self.N
-        explore = const * math.sqrt(math.log(self.parent.N) / self.N)
+
+        if variant == "standard":       # UCT standard: W/N + c * sqrt(ln(N_p) / N)
+            explore = const * math.sqrt(math.log(self.parent.N) / self.N)
+        elif variant == "no_sqrt":      # No_SQRT:    W/N + c * (ln(N_p) / N)
+            explore = const * (math.log(self.parent.N) / self.N)
+        elif variant == "no_ln":        # No_Ln:     W/N + c * sqrt(N_p / N)
+            explore = const * math.sqrt(self.parent.N / self.N)
+        else:
+            raise ValueError(f"Unknown uct_variant: {variant}")
         return exploit + explore
 
 
 class MCTS_Agent:
-    def __init__(self, game, iterations=1000, c=math.sqrt(2), seed=None, radius=None, rollout_type = "random"):
+    def __init__(self, game, iterations=1000, c=math.sqrt(2), seed=None, radius=None, rollout_type = "random",uct_variant = "standard"):
         """
         game       : Game Object
         iterations : số vòng lặp MCTS cho mỗi nước đi
@@ -65,6 +73,7 @@ class MCTS_Agent:
         self.c = c
         self.root = None
         self.rollout_type = rollout_type
+        self.uct_variant = uct_variant
         if seed is not None:
             random.seed(seed)
 
@@ -74,7 +83,7 @@ class MCTS_Agent:
         while not node.is_terminal:
             if not node.is_fully_expanded():
                 return node
-            node = max(node.childrens, key=lambda child_node: child_node.uct_value(self.c))
+            node = max(node.childrens, key=lambda child_node: child_node.uct_value(self.c,self.uct_variant))
         return node
 
     def _expand(self, node):

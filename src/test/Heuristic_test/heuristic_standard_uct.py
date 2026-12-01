@@ -10,12 +10,7 @@ interval = float(input("Interval Input: ").strip())
 state = game.initial_state()
 last = None
 while not game.is_terminal(state, last):
-    #Changing first
-    if state[1] ==1 :
-        agent = o_player
-    else:
-        agent = x_player
-     
+    agent = x_player if state[1] ==1 else o_player
     last = agent.best_move(state) 
     state = game.next_state(state, last)
     print(game.render(state), "\n")

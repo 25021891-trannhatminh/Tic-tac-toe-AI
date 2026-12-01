@@ -1,9 +1,10 @@
 import math
 import random
 from .heuristic_rollout_OPTIMAL import heuristic_rollout
+from src.PUCB.pucb import compute_prior
 
 class Node:
-    def __init__(self, state, parent=None, action=None, game=None, radius=None):
+    def __init__(self, state, parent=None, action=None, game=None, radius=None,prior = 1,use_pucb =False):
         self.state = state                   # current state = (board,player)
         self.parent = parent
         self.action = action                 # last action của Parent Node
@@ -11,6 +12,10 @@ class Node:
         self.N = 0                           # số lần thăm Node
         self.W = 0.0                         # số lần win Node khi simulate
         self.parent_player = - state[1]      # Player từ Parent (NOTE: Do W = số lần win nếu parent_player chọn Node này -> winner_simulate = parent_player)
+
+        #BONUS 
+        self.prior = prior                   # Prior cua node hien tai (POV: Parent)    
+        self.priors = {}                     # dict {action:P_i} : Độ ưu tiên của các nước đi (tính từ node này)
 
         # Check game done ?
         if action is not None:
@@ -36,8 +41,14 @@ class Node:
                     win_move = (row,col)
                     break 
                 board_copy[row][col] = 0
-            self.untried_actions =[win_move] if win_move else actions
-        random.shuffle(self.untried_actions)
+            chosen_actions =[win_move] if win_move else actions
+
+            if use_pucb:
+                self.priors = compute_prior(game,state,chosen_actions)
+                self.untried_actions = sorted(chosen_actions,key= lambda arg : self.priors[arg])
+            else:
+                self.untried_actions = chosen_actions
+                random.shuffle(self.untried_actions)
 
     def is_fully_expanded(self):
         return len(self.untried_actions) == 0
@@ -57,6 +68,14 @@ class Node:
             raise ValueError(f"Unknown uct_variant: {variant}")
         return exploit + explore
 
+    #Bonus 
+    def pucb_value(self,n_parent,c_p=2):
+        log_nparent = math.log(n_parent)
+        m = (c_p/self.prior) * math.sqrt(log_nparent/n_parent)
+        x = self.W/self.N
+        c = math.sqrt((1.5*log_nparent)/self.N)
+        return x + c- m 
+            
 
 class MCTS_Agent:
     def __init__(self, game, iterations=1000, c=math.sqrt(2), seed=None, radius=None, rollout_type = "random",uct_variant = "standard"):
@@ -81,9 +100,23 @@ class MCTS_Agent:
     def _select(self, node):
         """1. Traverse DFS theo UCT từ `node` -> Leaf """
         while not node.is_terminal:
-            if not node.is_fully_expanded():
-                return node
-            node = max(node.childrens, key=lambda child_node: child_node.uct_value(self.c,self.uct_variant))
+            if self.uct_variant =="pucb":
+                if not node.childrens:
+                    return node 
+                n_parent = node.N +1 
+                best_child = max(node.childrens, key= lambda ch : ch.pucb_value(n_parent))
+
+                if node.untried_actions: 
+                    best_unseen_p = node.priors[node.untried_actions[-1]]
+                    unseen_score = 1.0 - (2.0 / best_unseen_p) * math.sqrt(math.log(n_parent) / n_parent)
+                    if unseen_score >= best_child.pucb_value(n_parent):
+                        return node 
+                node = best_child
+            
+            else:
+                if not node.is_fully_expanded():
+                    return node
+                node = max(node.childrens, key=lambda child_node: child_node.uct_value(self.c,self.uct_variant))
         return node
 
     def _expand(self, node):
@@ -92,7 +125,9 @@ class MCTS_Agent:
             return node
         action = node.untried_actions.pop()
         child_state = self.game.next_state(node.state, action)
-        child_node = Node(child_state, parent=node, action=action, game=self.game, radius=self.radius)
+        child_node = Node(child_state, parent=node, action=action, game=self.game, radius=self.radius,
+                        prior=node.priors.get(action, 1.0),
+                        use_pucb=(self.uct_variant == "pucb"))
         node.childrens.append(child_node)
         return child_node
 
@@ -118,7 +153,7 @@ class MCTS_Agent:
     # Combination
     def best_move(self, state):
         """Chạy MCTS từ `state`, return action = (row, col) có số lần thăm lớn nhất."""
-        self.root = Node(state, game=self.game, radius=self.radius)
+        self.root = Node(state, game=self.game, radius=self.radius, use_pucb=(self.uct_variant == "pucb"))
         if self.root.is_terminal:
             raise ValueError("State is terminal")
 

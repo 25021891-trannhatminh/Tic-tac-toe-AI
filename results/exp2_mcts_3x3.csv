@@ -1,0 +1,9 @@
+iterations,opponent,wins,draws,losses,win_rate,non_loss_rate,average_time_seconds
+100,Random,47,2,1,0.94,0.98,0.0036
+100,Minimax_AlphaBeta,0,50,0,0.0,1.0,0.0025
+500,Random,48,2,0,0.96,1.0,0.0127
+500,Minimax_AlphaBeta,0,50,0,0.0,1.0,0.0094
+1000,Random,47,3,0,0.94,1.0,0.022
+1000,Minimax_AlphaBeta,0,50,0,0.0,1.0,0.0163
+2000,Random,46,4,0,0.92,1.0,0.0383
+2000,Minimax_AlphaBeta,0,50,0,0.0,1.0,0.0294

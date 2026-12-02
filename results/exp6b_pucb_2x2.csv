@@ -1,0 +1,5 @@
+experiment,n_games,challenger_wins,draws,standard_wins,challenger_win_rate,standard_win_rate,average_moves,challenger_avg_expanded,standard_avg_expanded,challenger_avg_time_seconds,standard_avg_time_seconds,radius,rollout_type
+PUCB_vs_Std_r:None_random,50,49,0,1,0.98,0.02,12.64,1.76,94.26,0.0759,0.2204,None,random
+PUCB_vs_Std_r:1_random,50,43,0,7,0.86,0.14,13.72,2.11,16.96,0.0534,0.1486,1,random
+PUCB_vs_Std_r:1_heuristic,50,17,0,33,0.34,0.66,20.6,1.96,21.6,0.141,0.5813,1,heuristic
+PUCB_vs_Std_r:None_heuristic,50,47,0,3,0.94,0.06,12.48,1.79,93.95,0.157,0.6173,None,heuristic

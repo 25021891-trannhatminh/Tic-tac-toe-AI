@@ -54,23 +54,23 @@ def play_match(game, agent_a, agent_b, n_games=50, base_seed=0):
 
     for i in range(n_games):
         random.seed(base_seed + i)
-        a_is_x = (i < n_games // 2)
+        a_is_x = (i < n_games // 2) # Xác định Agent A or B đi X
 
         if a_is_x:
-            w, mv, tx, to, ex, eo = play_game(game, agent_a, agent_b)
-            a_win_val = 1
-            a_times.append(tx); b_times.append(to)
-            a_exps.append(ex);  b_exps.append(eo)
+            winner, move_counter, time_x, time_o, expand_x, expand_o = play_game(game, agent_a, agent_b)
+            a_win_val = 1   # a = X player + a win -> win_value = 1
+            a_times.append(time_x); b_times.append(time_o)
+            a_exps.append(expand_x);  b_exps.append(expand_o)
         else:
-            w, mv, tx, to, ex, eo = play_game(game, agent_b, agent_a)
-            a_win_val = -1
-            a_times.append(to); b_times.append(tx)
-            a_exps.append(eo);  b_exps.append(ex)
+            winner, move_counter, time_x, time_o, expand_x, expand_o = play_game(game, agent_b, agent_a)
+            a_win_val = -1  # a = O player + a win -> win_value = -1
+            a_times.append(time_o); b_times.append(time_x)
+            a_exps.append(expand_o);  b_exps.append(expand_x)
 
-        lengths.append(mv)
-        if w is None:
+        lengths.append(move_counter)
+        if winner is None:
             draws += 1
-        elif w == a_win_val:
+        elif winner == a_win_val:
             wins += 1
         else:
             losses += 1

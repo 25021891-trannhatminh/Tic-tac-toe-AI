@@ -9,19 +9,20 @@ from experiment.runner import play_match
 C_VALUES = [0.5, 1.0, 1.4, 2.0]
 ITERATIONS = [100, 500, 1000, 2000, 5000]
 N_GAMES = 50
+BOARD_SIZE = 10
+WIN_LENGTH = 5
 
 
 def run_exp3(): 
-    os.makedirs("results", exist_ok=True)
-    game = Game(10, 5)
+    os.makedirs("results", exist_ok=True)   # Tạo folder "results" lưu kết quả
 
-    
-    baseline = MCTS_Agent(game, iterations=500, c=1.4, radius=1, rollout_type="random")
+    game = Game(BOARD_SIZE, WIN_LENGTH)
+    baseline = MCTS_Agent(game, iterations=500, c=1.4, radius=1, rollout_type="random") # Agent cố định
 
-    rows = []
+    rows = []   # Lưu result thay đổi const, iterations
     for c in C_VALUES:
         for iters in ITERATIONS:
-            agent = MCTS_Agent(game, iterations=iters, c=c, radius=1, rollout_type="random")
+            agent = MCTS_Agent(game, iterations=iters, c=c, radius=1, rollout_type="random")    # Agent thí nghiệm
             res = play_match(game, agent, baseline, n_games=N_GAMES, base_seed=300)
             row = {
                 "c": c,

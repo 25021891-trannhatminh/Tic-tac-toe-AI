@@ -2,8 +2,8 @@ from src.game import Game
 from src.mcts import MCTS_Agent
 import time 
 game = Game(10, 5)
-x_player = MCTS_Agent(game = game,radius=1,rollout_type="heuristic",uct_variant="pucb")
-o_player = MCTS_Agent(game = game,radius=1,rollout_type="heuristic",uct_variant="standard")
+x_player = MCTS_Agent(game = game,radius=None,rollout_type="heuristic",uct_variant="pucb")
+o_player = MCTS_Agent(game = game,radius=None,rollout_type="heuristic",uct_variant="standard")
 
 interval = float(input("Interval Input: ").strip())
 state = game.initial_state()

@@ -1,4 +1,4 @@
-import math as m
+import math
 def compute_prior(game,state,actions,temperature = 1):
     board, player = state 
     size, win_length = game.size, game.win_length 
@@ -18,7 +18,7 @@ def compute_prior(game,state,actions,temperature = 1):
                 near_c += diff_c
 
             near_r_2 , near_c_2 = row - diff_r  , col- diff_c 
-            while 0 <= near_r_2  < size and  0<= near_c_2 < size and board[near_r_2][near_c_2] ==player: 
+            while 0 <= near_r_2  < size and  0 <= near_c_2 < size and board[near_r_2][near_c_2] == player: 
                 count +=1 
                 near_r_2 -= diff_r
                 near_c_2 -= diff_c
@@ -45,7 +45,7 @@ def compute_prior(game,state,actions,temperature = 1):
 
     #Softmax-Scaling
     max_score = max(scores)
-    exps =[m.exp((score - max_score)/temperature) for score in scores]
+    exps =[math.exp((score - max_score)/temperature) for score in scores]
     total = sum(exps)
     return {act : exp/total for act,exp in zip(actions,exps)}
 

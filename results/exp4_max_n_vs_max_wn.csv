@@ -1,0 +1,2 @@
+board,iterations,n_games,max_N_wins,draws,max_WN_wins,max_N_win_rate
+10x10,500,50,24,0,26,0.48

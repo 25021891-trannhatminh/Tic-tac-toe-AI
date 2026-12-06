@@ -98,12 +98,18 @@ python -m test.PUCB_test.pucb_vs_ucb_1
 All experiment scripts save CSV logs and 300-DPI PNG figures into `results/`, using fixed per-game seeds and 50-game role inversion (25 games as X, 25 games as O).
 
 ```bash
-python -m experiment.exp1_minimax_vs_ab
-python -m experiment.exp2_mcts_never_loses
-python -m experiment.exp3_c_iterations
-python -m experiment.exp4_root_stats_n_vs_wn
-python -m experiment.exp5_rollout_comparison
-python -m experiment.exp6_uct_variants
+# Run a single experiment (EXP1 .. EXP6)
+python -m run_exp EXP1
+
+# Run multiple experiments sequentially
+python -m run_exp EXP1 EXP2 EXP3
+
+# Run all experiments that do not have results yet
+python -m .run_exp ALL
+
+# Force re-run and overwrite existing CSV/PNG results
+python -m run_exp EXP1 --force
+
 ```
 
 ---

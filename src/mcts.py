@@ -1,6 +1,6 @@
 import math
 import random
-from .heuristic_rollout_OPTIMAL import heuristic_rollout
+from .heuristic_rollout import heuristic_rollout
 from src.PUCB.pucb import compute_prior
 
 class Node:

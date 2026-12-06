@@ -1,12 +1,13 @@
-# Tic-Tac-Toe AI: Minimax, Alpha-Beta Pruning, MCTS-UCT & PUCB
+# Adversarial Game: TIC TAC TOE 
 
-An adversarial search and Monte Carlo Tree Search (MCTS) study for **Generalized Tic-Tac-Toe** — covering both classical **3x3 (`win_length = 3`)** and **10x10 5-in-a-row / Gomoku (`win_length = 5`)**.
+An adversarial search and Monte Carlo Tree Search (MCTS) study for **TIC TAC TOE game** — covering both classical **3x3 (`win_length = 3`)** and **10x10 5-in-a-row / Gomoku (`win_length = 5`)**.
 
 The project implements and benchmarks:
-1. **Minimax** and **Alpha-Beta Pruning** (with depth limit, window-based heuristic evaluation, and center-first move ordering).
-2. **MCTS + UCT** (`W/N + c * sqrt(ln(N_p) / N)`), verifying zero-loss convergence on 3x3 and studying `c` vs. `iterations` on 10x10.
-3. **Optimized Heuristic Rollout** (5-level tactical priority + `O(1)` swap-remove frontier + 1-direction incremental scan).
-4. **UCT Ablation & Improvement**: `no_sqrt`, `no_ln`, and **PUCB** (*Predictor-UCB*, Rosin 2010) evaluated across a 2x2 matrix of branching factor (`radius`) and simulation policy (`rollout_type`).
+1. **Minimax** and **Alpha-Beta Pruning**: depth limit, heuristic evaluation, and center-first move ordering.
+2. **MCTS + UCT**: unbeatable algorithm and optimize parameters (`c` and `iterations`).
+3. **Optimized Heuristic Rollout**: 5-level tactical priority + swap-remove frontier.
+4. **UCT Ablation & Improvement**: UCT without the square-root and logarithm terms
+5. **PUCB** (*Predictor-UCB*): evaluated across a 2x2 matrix of branching factor (`radius`) and simulation policy (`rollout_type`).
 
 ---
 
@@ -15,15 +16,28 @@ The project implements and benchmarks:
 ```text
 Tic-tac-toe-AI/
 ├── src/
-│   ├── game.py                      # Generalized Game(size, win_length), fast local wins_at, candidate_actions(radius)
+│   ├── game.py                      # Generalized Game(size, win_length), rules, actions, get winner
 │   ├── minimax.py                   # Minimax_Agent (Standard Minimax & Alpha-Beta Pruning, node counter, evaluate)
-│   ├── mcts.py                      # Node & MCTS_Agent (standard, no_sqrt, no_ln, pucb; random & heuristic rollout)
-│   ├── heuristic_rollout_OPTIMAL.py # 5-level tactical heuristic rollout with O(1) frontier & 1-direction threat scan
-│   ├── PUCB/
-│   │   ├── pucb.py                  # Heuristic Predictor compute_prior (line_score + Softmax)
-│   │   ├── theory.md                # PUCB theoretical notes
-│   │   └── trace_pucb.md            # Step-by-step PUCB trace
-│   └── test/                        # Quick visual match scripts (Random, Heuristic, PUCB tests)
+│   ├── mcts.py                      # MCTS_Agent (random & heuristic rollout)
+│   ├── heuristic_rollout.py         # 5-level tactical heuristic rollout with O(1) frontier & 1-direction threat scan
+│   └── PUCB/
+│       ├── pucb.py                  # Heuristic Predictor compute_prior (line_score + Softmax)
+│       ├── theory.md                # PUCB theoretical notes
+│       └── trace_pucb.md            # Step-by-step PUCB trace
+├── test/                            # Quick visual match scripts (Random, Heuristic, PUCB tests)
+│   ├── Heuristic_test/
+│   │   ├── heuristic_no_ln_uct.py                  
+│   │   ├── heuristic_no_sqrt_uct.py
+│   │   └── heuristic_standard_uct.py
+│   ├── Pucb_test/
+│   │   ├── report.md
+│   │   ├── pucb_vs_ucb_1.py                  
+│   │   ├── pucb_vs_ucb_2.py
+│   │   └── pucb_vs_ucb_3.py
+│   └── Random_test/
+│       ├── random_no_ln_uct.py                  
+│       ├── random_no_sqrt_uct.py
+│       └── random_standard_uct.py
 ├── experiment/
 │   ├── runner.py                    # Shared play_game, play_match (role inversion), RandomAgent
 │   ├── exp1_minimax_vs_ab.py        # EXP 1: Minimax vs. Alpha-Beta node count & speedup
@@ -37,7 +51,7 @@ Tic-tac-toe-AI/
 │   ├── *.csv                        # Raw experimental logs for EXP 1 - EXP 6
 │   ├── *.png                        # High-resolution plots (300 DPI) for IEEE report
 │   └── overall.md                   # Detailed analysis & reasoning for every experiment
-├── requirements.txt
+├── requirements.txt                 # Python data libraries
 └── README.md
 ```
 
@@ -45,19 +59,18 @@ Tic-tac-toe-AI/
 
 ## Algorithms & Key Design Choices
 
-- **Game Engine (`src/game.py`):**
+- **Game Engine (`game.py`):**
   - Immutable board state `(board_tuple, current_player)` with `X = +1`, `O = -1`, `empty = 0`.
   - Local win detection `wins_at(board, row, col)` checks only 4 directions around the last move instead of scanning the full board.
   - `candidate_actions(state, radius)` filters empty cells within Chebyshev distance `<= radius` of placed stones to control branching factor on 10x10.
-- **Minimax + Alpha-Beta (`src/minimax.py`):**
+- **Minimax + Alpha-Beta (`minimax.py`):**
   - Full search on 3x3; depth-limited search with sliding-window evaluation (`10^k` for unblocked windows) and center-first move ordering on 10x10.
-- **MCTS Selection Policies (`src/mcts.py`, `src/PUCB/pucb.py`):**
-  - `standard`: `W/N + c * sqrt(ln(N_p) / N)`
-  - `no_sqrt`: `W/N + c * (ln(N_p) / N)`
-  - `no_ln`: `W/N + c * sqrt(N_p / N)`
-  - `pucb` (Rosin, 2010): `x_i + sqrt(1.5 * ln(N_p) / N_i) - (2.0 / P_i) * sqrt(ln(N_p) / N_p)`, with `P_i` computed via Softmax over heuristic line-length scores.
-  - Final move selection uses **Robust Child (`max N`)**.
-- **Optimized Heuristic Rollout (`src/heuristic_rollout_OPTIMAL.py`):**
+- **MCTS Selection Policies (`mcts.py`, `PUCB/pucb.py`):**
+  - `standard`: $\frac{W}{N} + c * \sqrt \frac{\ln(N_p)} {N}$
+  - `no_sqrt`: $\frac{W}{N} + c * \frac{\ln(N_p)} {N}$
+  - `no_ln`: $\frac{W}{N} + c * \sqrt \frac{N_p} {N}$
+  - `pucb` (Prior-UCB): $x_i + \sqrt{1.5 * \frac{\ln(N_p)}{N_i}} - \frac{2.0}{P_i} * \sqrt{\frac{\ln(N_p)}{N_p}}$, with $P_i$ computed via Softmax over heuristic line-length scores.
+- **Optimized Heuristic Rollout (`heuristic_rollout_OPTIMAL.py`):**
   - Priority: (1) Win now -> (2) Block opponent win -> (3) Create open-4 threat -> (4) Block opponent open-3/open-4 threat -> (5) Random move in `frontier`.
   - Uses `O(1)` swap-remove on `frontier` and incremental 1-direction threat updates (~2.2x slower than random rollout while winning 90% of games).
 
@@ -113,14 +126,14 @@ Full numerical tables and detailed reasoning are documented in [results/overall.
 
 ## References
 
-_Standard UCB1_
-1. P. Auer, N. Cesa-Bianchi, and P. Fischer, *"Finite-time Analysis of the Multiarmed Bandit Problem,"* Machine Learning, vol. 47, pp. 235–256, 2002.     
+- _Standard UCB1_
+1. P. Auer, N. Cesa-Bianchi, and P. Fischer, *"Finite-time Analysis of the Multiarmed Bandit Problem,"* Machine Learning, vol. 47, pp. 235–256, 2002.      
 
-_UCB1 Applied to Tree_                        
-2. L. Kocsis and C. Szepesvári, *"Bandit Based Monte-Carlo Planning,"* ECML, pp. 282–293, 2006.
+- _UCB1 Applied to Tree_                   
+2. L. Kocsis and C. Szepesvári, *"Bandit Based Monte-Carlo Planning,"* ECML, pp. 282–293, 2006. 
 
-_Predictor-UCB_
+- _Predictor-UCB_ 
 3. C. D. Rosin, *"Multi-armed Bandits with Episode Context,"* ISAIM 2010 / Annals of Mathematics and Artificial Intelligence, vol. 61, pp. 203–230, 2011.
 
-_About MCTS: 4Processes; W; W/N ; Heuristic Rollout_
+- _About MCTS: 4Processes; W; W/N ; Heuristic Rollout_
 4. C. B. Browne et al., *"A Survey of Monte Carlo Tree Search Methods,"* IEEE Transactions on Computational Intelligence and AI in Games, vol. 4, no. 1, pp. 1–43, 2012.

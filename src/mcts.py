@@ -70,11 +70,10 @@ class Node:
 
     #Bonus 
     def pucb_value(self,n_parent,c_p=2):
-        log_nparent = math.log(n_parent)
-        m = (c_p/self.prior) * math.sqrt(log_nparent/n_parent)
-        x = self.W/self.N
-        c = math.sqrt((1.5*log_nparent)/self.N)
-        return x + c- m 
+        m = (c_p / self.prior) * math.sqrt(math.log(n_parent)/n_parent)
+        x = self.W / self.N
+        c = math.sqrt((1.5 * math.log(n_parent))/self.N)
+        return x + c - m 
             
 
 class MCTS_Agent:

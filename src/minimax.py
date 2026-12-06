@@ -1,4 +1,4 @@
-import math as m
+import math
 import numpy as np
 
 class Minimax_Agent:
@@ -19,11 +19,11 @@ class Minimax_Agent:
         self.nodes = 0 
     def best_move(self,state):
         """Return best move for the player taking turn """
-        self.nodes =0 
+        self.nodes = 0 
         player = state[1]
-        best_action, best_value = None, -m.inf
-        alpha,beta = -m.inf, m.inf
-        depth = self.max_depth if self.max_depth is not None else m.inf 
+        best_action, best_value = None, -math.inf
+        alpha,beta = -math.inf, math.inf
+        depth = self.max_depth if self.max_depth is not None else math.inf 
         for action in self.ordered_actions(state):
             child = self.game.next_state(state,action)
             value = self.search(child,depth-1,alpha,beta,action, player)
@@ -39,7 +39,7 @@ class Minimax_Agent:
         game = self.game
         winner = game.get_winner(state,last_action)
         if winner is not None: 
-            bonus = depth if depth != m.inf else 0 
+            bonus = depth if depth != math.inf else 0 
             if winner == player: 
                 return self.WIN + bonus 
             else:
@@ -58,7 +58,7 @@ class Minimax_Agent:
             is_max = False 
         actions = self.ordered_actions(state)
         if is_max: 
-            best = -m.inf
+            best = -math.inf
             for action in actions: 
                 child = game.next_state(state,action)
                 value = self.search(child,depth-1,alpha,beta,action,player)
@@ -70,7 +70,7 @@ class Minimax_Agent:
                         break
             return best 
         else:
-            best = m.inf
+            best = math.inf
             for action in actions:
                 child = game.next_state(state,action)
                 value = self.search(child,depth-1,alpha,beta,action,player)
@@ -93,12 +93,12 @@ class Minimax_Agent:
         actions = game.legal_actions(state)
 
         if self.radius is not None: 
-            stones = [(r,c) for r in range(game.size) for c in range(game.size)
-                      if board[r][c] != 0 ] # Pixel (has already been taken)
+            stones = [(row,col) for row in range(game.size) for col in range(game.size)
+                      if board[row][col] != 0 ] # Pixel (has already been taken)
             if not stones: 
                 return [(game.size//2,game.size//2)]
             near = [action for action in actions
-                    if any(max(abs(action[0]-r), abs(action[1]-c))<= self.radius for r,c in stones)]
+                    if any(max(abs(action[0] - row), abs(action[1] - col))<= self.radius for row,col in stones)]
             
             if near:
                 actions = near 
@@ -113,20 +113,20 @@ class Minimax_Agent:
     #Heutistic Fuction: Evaluating when max_depth is reached
     def evaluate(self,state,player):
         game,board = self.game, state[0]
-        n,k = game.size, game.win_length 
+        board_size,win_length = game.size, game.win_length 
         score = 0.0 
 
-        for dr, dc in game.DIRECTIONS: 
-            for r in range(n):
-                for c in range(n):
-                    end_r = r + dr*(k-1)
-                    end_c = c + dc*(k-1)
-                    if not (0 <= end_r < n and 0<= end_c<n):
+        for direct_row, direct_col in game.DIRECTIONS: 
+            for row in range(board_size):
+                for col in range(board_size):
+                    end_row = row + direct_row * (win_length - 1)
+                    end_col = col + direct_col * (win_length - 1)
+                    if not (0 <= end_row < board_size and 0 <= end_col < board_size):
                         continue 
 
                     of_player = of_opponent = 0 
-                    for i in range(k):
-                        value = board[r+dr*i][c+dc*i]
+                    for i in range(win_length):
+                        value = board[row + direct_row * i][col + direct_col * i]
                         if value == player: 
                             of_player +=1 
                         elif value != 0: 

@@ -10,9 +10,8 @@ EXP_2 : Proving MCTS --> never loses (comparing to Standard/Optimized Minimax)
     xác suất chọn nước tối ưu -> 1
 
 Cấu trúc thí nghiệm:
-  Phần A: MCTS (Random rollout) vs (Random, Minimax chuẩn, Minimax + Alpha-Beta), đổi lượt đi trước, quét iteration 
-            -> bảng thắng/hòa/thua + đồ thị tỷ lệ không thua.
-  Phần B: 
+    MCTS (Random rollout) vs (Random, Minimax chuẩn, Minimax + Alpha-Beta), đổi lượt đi trước, quét iteration 
+        -> bảng thắng/hòa/thua + đồ thị tỷ lệ không thua.
 """
 import csv
 import os
@@ -33,7 +32,7 @@ BOARD_SIZE = 3
 WIN_LENGTH = 3
 
 def make_opponents(game):
-    """("Type", "Agent", "Số game") - các đối thủ cho Phần A."""
+    """("Type", "Agent", "Số game") - các đối thủ cho Agent thí nghiệm"""
     return [
         ("Random", RandomAgent(game), N_GAMES),
         ("Minimax", Minimax_Agent(game, use_alpha_beta=False), N_GAMES_STANDARD_MINIMAX),
@@ -48,7 +47,6 @@ def run_exp2():
     game = Game(BOARD_SIZE, WIN_LENGTH)
     opponents = make_opponents(game)
 
-    # Phần A: 
     rows = []
     for opponent_name, opponent, n_games in opponents:
         for iters in ITERATIONS:

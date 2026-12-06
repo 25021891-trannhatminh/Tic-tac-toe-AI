@@ -89,9 +89,9 @@ pip install -r requirements.txt
 Always run from the **repository root** using `-m`:
 
 ```bash
-python -m src.test.Random_test.random_standard_uct
-python -m src.test.Heuristic_test.heuristic_standard_uct
-python -m src.test.PUCB_test.pucb_vs_ucb_1
+python -m test.Random_test.random_standard_uct
+python -m test.Heuristic_test.heuristic_standard_uct
+python -m test.PUCB_test.pucb_vs_ucb_1
 ```
 
 ### 3. Reproduce All Experiments (EXP 1 – EXP 6)

@@ -22,49 +22,49 @@ def heuristic_rollout(game, state):
     player = state[1]
 
     frontier = [] # BLANKS NEAR STONS
-    f_index = {}  # INDEX OF FRONTIER (OPTIMIZATION FOR GETTING)
+    frontier_index = {}  # INDEX OF FRONTIER (OPTIMIZATION FOR GETTING)
     win_cells = {1: set(), -1: set()} # Following cell in win_cells --> Simutaneous WIN
     threat_cells = {1: set(), -1: set()} # Threat alerting (when opponent is about to have 2-HEAD-OPENED - (LENGTH = 4) SEQUENCE) ~ Detecting 2-HEAD-OPENED-(LENGTH = 3) SEQUENCE
 
 
     def add_frontier(row, col):
-        for near_r in range(max(0, row - 1), min(size, row + 2)):
-            for near_c in range(max(0, col - 1), min(size, col + 2)):
-                if board[near_r][near_c] == 0:
-                    cell = (near_r, near_c)
-                    if cell not in f_index:
-                        f_index[cell] = len(frontier)
+        for near_row in range(max(0, row - 1), min(size, row + 2)):
+            for near_col in range(max(0, col - 1), min(size, col + 2)):
+                if board[near_row][near_col] == 0:
+                    cell = (near_row, near_col)
+                    if cell not in frontier_index:
+                        frontier_index[cell] = len(frontier)
                         frontier.append(cell)
 
     def remove_frontier(cell):
-        index = f_index.pop(cell, None)
+        index = frontier_index.pop(cell, None)
         if index is not None:
             last_cell = frontier.pop()
             if last_cell != cell:
                 frontier[index] = last_cell
-                f_index[last_cell] = index
+                frontier_index[last_cell] = index
 
     def is_opened_threat(row, col, player):
-        for diff_r, diff_c in directions:
+        for diff_row, diff_col in directions:
             count = 1
 
             #THUAN
-            near_r, near_c = row + diff_r , col + diff_c
-            while 0 <= near_r < size and 0 <= near_c < size and board[near_r][near_c] == player:
+            near_row, near_col = row + diff_row , col + diff_col
+            while 0 <= near_row < size and 0 <= near_col < size and board[near_row][near_col] == player:
                 count += 1
-                near_r += diff_r
-                near_c += diff_c
+                near_row += diff_row
+                near_col += diff_col
 
-            open1 = (0 <= near_r < size and 0 <= near_c < size and board[near_r][near_c] == 0)
+            open1 = (0 <= near_row < size and 0 <= near_col < size and board[near_row][near_col] == 0)
 
             #NGUOC
-            near_r, near_c = row - diff_r , col - diff_c
-            while 0 <= near_r < size and 0 <= near_c < size and board[near_r][near_c] == player:
+            near_row, near_col = row - diff_row , col - diff_col
+            while 0 <= near_row < size and 0 <= near_col < size and board[near_row][near_col] == player:
                 count += 1
-                near_r -= diff_r
-                near_c -= diff_c
+                near_row -= diff_row
+                near_col -= diff_col
 
-            open2 = (0 <= near_r < size and 0 <= near_c < size and board[near_r][near_c] == 0)
+            open2 = (0 <= near_row < size and 0 <= near_col < size and board[near_row][near_col] == 0)
 
             if count == win_len - 1 and open1 and open2:
                 return True
@@ -72,55 +72,55 @@ def heuristic_rollout(game, state):
 
     def update_cells(row, col, player):
         """update win_cells + threat_cells after player does (row,col)"""
-        for diff_r , diff_c in directions:
+        for diff_row , diff_col in directions:
             count_1 = 0 
-            near_r_1 , near_c_1 = row + diff_r , col + diff_c
-            while 0 <= near_r_1 < size and 0 <= near_c_1 < size and board[near_r_1][near_c_1] == player:
+            near_row_1 , near_col_1 = row + diff_row , col + diff_col
+            while 0 <= near_row_1 < size and 0 <= near_col_1 < size and board[near_row_1][near_col_1] == player:
                 count_1 +=1 
-                near_r_1 += diff_r 
-                near_c_1 += diff_c
+                near_row_1 += diff_row 
+                near_col_1 += diff_col
 
 
             count_2 = 0
-            near_r_2, near_c_2 = row - diff_r, col - diff_c
-            while 0 <= near_r_2 < size and 0 <= near_c_2 < size and board[near_r_2][near_c_2] == player:
+            near_row_2, near_col_2 = row - diff_row, col - diff_col
+            while 0 <= near_row_2 < size and 0 <= near_col_2 < size and board[near_row_2][near_col_2] == player:
                 count_2 +=1
-                near_r_2 -= diff_r
-                near_c_2 -= diff_c
+                near_row_2 -= diff_row
+                near_col_2 -= diff_col
 
             mid_sequence = 1 + count_1 + count_2 # Total : LEFT sequence Player + PLAYER (Just taken) + RIGHT sequence Player
             #Right Open
-            open1 = (0 <= near_r_1 < size and 0 <= near_c_1 < size and board[near_r_1][near_c_1] == 0)
+            open1 = (0 <= near_row_1 < size and 0 <= near_col_1 < size and board[near_row_1][near_col_1] == 0)
             #Left Open
-            open2 = (0 <= near_r_2 < size and 0 <= near_c_2 < size and board[near_r_2][near_c_2] == 0)
+            open2 = (0 <= near_row_2 < size and 0 <= near_col_2 < size and board[near_row_2][near_col_2] == 0)
 
             if open1:
                 extra_1 = 0
-                new_r_1, new_c_1 = near_r_1 + diff_r, near_c_1 + diff_c
+                new_r_1, new_c_1 = near_row_1 + diff_row, near_col_1 + diff_col
                 while 0 <= new_r_1 < size and 0 <= new_c_1 < size and board[new_r_1][new_c_1] == player:
                     extra_1 += 1
-                    new_r_1 += diff_r
-                    new_c_1 += diff_c
+                    new_r_1 += diff_row
+                    new_c_1 += diff_col
                 total_1 = mid_sequence + 1 + extra_1    # +1 : Blank pixel
 
                 if total_1 >= win_len:
-                    win_cells[player].add((near_r_1, near_c_1))
+                    win_cells[player].add((near_row_1, near_col_1))
                 elif total_1 == win_len - 1 and open2 and (0 <= new_r_1 < size and 0 <= new_c_1 < size and board[new_r_1][new_c_1] == 0):
-                    threat_cells[player].add((near_r_1, near_c_1))
+                    threat_cells[player].add((near_row_1, near_col_1))
 
             if open2:
                 extra_2 = 0
-                new_r_2, new_c_2 = near_r_2 - diff_r, near_c_2 - diff_c
+                new_r_2, new_c_2 = near_row_2 - diff_row, near_col_2 - diff_col
                 while 0 <= new_r_2 < size and 0 <= new_c_2 < size and board[new_r_2][new_c_2] == player:
                     extra_2 += 1
-                    new_r_2 -= diff_r
-                    new_c_2 -= diff_c
+                    new_r_2 -= diff_row
+                    new_c_2 -= diff_col
                 total_2 = mid_sequence + 1 + extra_2    # +1 : Blank pixel
 
                 if total_2 >= win_len:
-                    win_cells[player].add((near_r_2, near_c_2))
+                    win_cells[player].add((near_row_2, near_col_2))
                 elif total_2 == win_len - 1 and open1 and (0 <= new_r_2 < size and 0 <= new_c_2 < size and board[new_r_2][new_c_2] == 0):
-                    threat_cells[player].add((near_r_2, near_c_2))
+                    threat_cells[player].add((near_row_2, near_col_2))
 
     def pop_valid(cell_set):
         while cell_set:
@@ -137,12 +137,12 @@ def heuristic_rollout(game, state):
         return None
 
     has_stone = False
-    for r in range(size):
-        for c in range(size):
-            if board[r][c] != 0:
+    for row in range(size):
+        for col in range(size):
+            if board[row][col] != 0:
                 has_stone = True
-                add_frontier(r, c)
-                update_cells(r, c, board[r][c])
+                add_frontier(row, col)
+                update_cells(row, col, board[row][col])
 
     if not has_stone:
         mid = size // 2

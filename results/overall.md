@@ -120,6 +120,8 @@ Source: `results/exp4_root_stats_3x3.csv`, `results/exp4_root_stats_10x10.csv`, 
   - Tại nút gốc, UCT tự động dồn ngân sách vào nước tối ưu: trên 3x3, ô tâm `(1, 1)` nhận 358/1000 vòng (gấp ~3x con thứ hai); trên 10x10, `(4, 6)` nhận 124 vòng (vượt xa 83 vòng của `(7, 6)`).
   - Trong thực nghiệm 50 ván (`24` vs `26`), sai số ngẫu nhiên của 50 ván là `sqrt(0.25 / 50) = 7.1%` (~3.5 ván), nên chênh lệch 2 ván không có ý nghĩa thống kê. Hơn nữa với `c = sqrt(2)` và số nhánh nhỏ, mọi con đều đạt `N >= 42` nên `argmax(N)` và `argmax(W/N)` trùng nhau ở đa số lượt đi.
   - Về mặt lý thuyết, vẫn bắt buộc chọn `max N` vì phương sai của `W/N` là `p*(1 - p) / N`: khi gặp tình huống biên có nhánh ít thăm (`N = 1` hoặc `2`) ăn may `W/N = 1.0`, `max W/N` sẽ chọn nhầm ngay, còn `max N` miễn nhiễm vì phản ánh sự đồng thuận dài hạn của UCT.
++ Solution: 
+  - Tăng iterations không tạo khoảng cách giữa max N và max W/N mà khiến cả hai cùng hội tụ về nước tối ưu. Ta luôn chọn max N làm mặc định vì nó bằng max W/N khi iterations dồi dào, nhưng an toàn hơn hẳn khi iterations eo hẹp hoặc số nhánh quá lớn.
 
 ---
 

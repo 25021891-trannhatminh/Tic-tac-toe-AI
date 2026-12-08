@@ -25,8 +25,8 @@
             =    1    : if n_i = 0 (Khi gặp node/ quán mới chưa thử thì đặt độ lạc quan / độ khai khác = 1 --> có thể trừ điểm)
 
         + c(n_p,n_i): Exploration: 
-            = sqrt( 3*ln(n_p ) /  2*n_i): if n_i > 0 
-            =       0                   : if n_i ==0
+            = sqrt( 1.5 * ln(n_p ) / n_i): if n_i > 0 
+            =       0                    : if n_i ==0
             
             * Note: 
                 - Lượt đầu của n_p = 1 ( tránh lối ln(0) )

@@ -85,7 +85,7 @@ Source: `results/exp3_c_iterations.csv`, `results/exp3_c_vs_iterations.png`
   - Tăng `iterations` làm tăng tỷ lệ thắng rõ rệt ở mọi giá trị `c` (từ 8%-24% ở 100 vòng lên 92%-100% ở 5000 vòng). Tại `(c = 1.4, iter = 500)` (giống hệt baseline), win rate là 52.0% (26W-24L), đúng sát mốc cân bằng 50%.
   - Ở ngân sách nhỏ - trung bình (`100` và `2000` vòng), `c = 0.5` dẫn đầu (`24%`, `94%`) vì giảm khám phá, tập trung khai thác sớm nhanh hơn khi số vòng còn ít.
   - Ở ngân sách lớn (`5000` vòng), giá trị lý thuyết `c = 1.4` (~ `sqrt(2)`) đạt đỉnh `100.0%` (50/50) vì đủ vòng lặp để phát huy cân bằng khám phá - khai thác tối ưu mà không bị kẹt nghiệm cục bộ.
-  - `c = 2.0` khám phá quá mức, phân tán lượt thăm vào các nhánh yếu nên kém ổn định ở vùng giữa (`44%` ở 500 vòng, tụt xuống `72%` ở 2000 vòng).
+  - `c = 2.0` khám phá quá mức, phân tán lượt thăm vào các nhánh yếu nên kém ổn định ở vùng giữa (`44%` ở 500 vòng, tăng lên `76%` ở 1000 vòng, tụt xuống `72%` ở 2000 vòng).
   - Thời gian chạy tăng tuyến tính theo `iterations` và không phụ thuộc vào `c`.
 
 ---
